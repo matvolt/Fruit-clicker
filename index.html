@@ -3,655 +3,908 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>🍉 Fruit Clicker!</title>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<title>🍉 Fruit Clicker v2</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
 <style>
-  :root {
-    --bg: #fff9f0;
-    --primary: #ff6b6b;
-    --secondary: #ffd93d;
-    --accent: #6bcb77;
-    --purple: #c77dff;
-    --blue: #4d96ff;
-    --dark: #2d2d2d;
-    --card: #ffffff;
-    --shadow: 0 8px 24px rgba(0,0,0,0.12);
-  }
+:root {
+  --bg: #fff9f0;
+  --card: #ffffff;
+  --card2: #fff3e0;
+  --primary: #ff6b6b;
+  --secondary: #ffd93d;
+  --accent: #6bcb77;
+  --blue: #4d96ff;
+  --purple: #c77dff;
+  --pink: #ff6eb4;
+  --orange: #ff8e53;
+  --text: #2d2d2d;
+  --muted: #aaa;
+  --border: rgba(0,0,0,0.07);
+}
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+body {
+  font-family:'Nunito',sans-serif;
+  background:var(--bg);
+  background-image:radial-gradient(circle at 20% 20%, #ffe0e0 0%, transparent 50%),
+                   radial-gradient(circle at 80% 80%, #e0ffe4 0%, transparent 50%),
+                   radial-gradient(circle at 50% 50%, #fff3d0 0%, transparent 70%);
+  color:var(--text);
+  min-height:100vh;
+  overflow-x:hidden;
+}
+.game { max-width:430px; margin:0 auto; padding-bottom:120px; }
 
-  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+/* ── NAV TABS ── */
+.tabs {
+  position:fixed; bottom:0; left:50%; transform:translateX(-50%);
+  width:100%; max-width:430px;
+  background:#fff9f0;
+  border-top:1px solid var(--border);
+  box-shadow:0 -4px 20px rgba(0,0,0,0.08);
+  display:flex;
+  z-index:100;
+  padding-bottom:env(safe-area-inset-bottom);
+}
+.tab {
+  flex:1; padding:12px 4px 10px;
+  display:flex; flex-direction:column; align-items:center; gap:3px;
+  cursor:pointer; transition:all 0.2s;
+  border:none; background:none; color:var(--muted);
+  font-family:'Nunito',sans-serif; font-size:11px; font-weight:800;
+}
+.tab.active { color:var(--primary); }
+.tab-icon { font-size:22px; }
 
-  body {
-    font-family: 'Nunito', sans-serif;
-    background: var(--bg);
-    min-height: 100vh;
-    overflow-x: hidden;
-    background-image: radial-gradient(circle at 20% 20%, #ffe0e0 0%, transparent 50%),
-                      radial-gradient(circle at 80% 80%, #e0ffe4 0%, transparent 50%),
-                      radial-gradient(circle at 50% 50%, #fff3d0 0%, transparent 70%);
-  }
+/* ── HEADER ── */
+.header {
+  background:linear-gradient(135deg, #ff6b6b, #ff8e53);
+  padding:20px 20px 24px;
+  position:relative; overflow:hidden;
+  border-bottom:1px solid var(--border);
+}
+.header::before {
+  content:'';position:absolute;top:-40px;right:-40px;
+  width:180px;height:180px;
+  background:radial-gradient(circle,rgba(255,107,107,0.15),transparent 70%);
+  border-radius:50%;
+}
+.header-top { display:flex; justify-content:space-between; align-items:flex-start; }
+.game-title { font-family:'Fredoka One',cursive; font-size:24px; color:white; text-shadow:0 2px 8px rgba(0,0,0,0.15); }
+.save-badge {
+  font-size:11px; font-weight:800; color:white;
+  background:rgba(255,255,255,0.25); padding:4px 10px; border-radius:999px;
+}
+.score-main { margin-top:14px; }
+.score-num {
+  font-family:'Fredoka One',cursive; font-size:44px;
+  color:white;
+  text-shadow:0 3px 10px rgba(0,0,0,0.2);
+  line-height:1;
+}
+.score-subs { display:flex; gap:16px; margin-top:6px; }
+.score-sub { font-size:13px; color:rgba(255,255,255,0.85); font-weight:700; }
+.score-sub span { color:white; }
 
-  .game-container {
-    max-width: 430px;
-    margin: 0 auto;
-    padding: 0 0 100px;
-    min-height: 100vh;
-  }
+/* ── ACTIVE BOOST BANNER ── */
+.boost-banner {
+  margin:12px 16px 0;
+  background:linear-gradient(135deg,rgba(255,215,61,0.15),rgba(255,107,107,0.15));
+  border:2px solid rgba(255,142,83,0.4);
+  border-radius:14px; padding:10px 16px;
+  display:none; align-items:center; justify-content:space-between;
+  box-shadow:0 4px 14px rgba(255,107,107,0.15);
+}
+.boost-banner.active { display:flex; }
+.boost-info { font-size:13px; font-weight:800; color:var(--orange); }
+.boost-timer { font-family:'Fredoka One',cursive; font-size:20px; color:var(--primary); }
 
-  /* Header */
-  .header {
-    background: linear-gradient(135deg, #ff6b6b, #ff8e53);
-    padding: 20px 20px 30px;
-    border-radius: 0 0 32px 32px;
-    box-shadow: 0 8px 20px rgba(255,107,107,0.3);
-    position: relative;
-    overflow: hidden;
-  }
-  .header::before {
-    content: '';
-    position: absolute;
-    top: -20px; right: -20px;
-    width: 120px; height: 120px;
-    background: rgba(255,255,255,0.1);
-    border-radius: 50%;
-  }
-  .header::after {
-    content: '';
-    position: absolute;
-    bottom: -30px; left: -10px;
-    width: 80px; height: 80px;
-    background: rgba(255,255,255,0.08);
-    border-radius: 50%;
-  }
-  .header-title {
-    font-family: 'Fredoka One', cursive;
-    font-size: 28px;
-    color: white;
-    letter-spacing: 1px;
-    text-shadow: 0 2px 8px rgba(0,0,0,0.15);
-  }
-  .score-display {
-    margin-top: 12px;
-    display: flex;
-    align-items: baseline;
-    gap: 6px;
-  }
-  .score-num {
-    font-family: 'Fredoka One', cursive;
-    font-size: 42px;
-    color: white;
-    line-height: 1;
-    text-shadow: 0 3px 10px rgba(0,0,0,0.2);
-  }
-  .score-label {
-    font-size: 16px;
-    color: rgba(255,255,255,0.85);
-    font-weight: 700;
-  }
-  .per-sec {
-    margin-top: 4px;
-    font-size: 13px;
-    color: rgba(255,255,255,0.8);
-    font-weight: 600;
-  }
+/* ── PAGES ── */
+.page { display:none; }
+.page.active { display:block; }
 
-  /* Main clicker area */
-  .clicker-area {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    padding: 24px 20px;
-  }
+/* ── CLICKER PAGE ── */
+.clicker-zone {
+  display:flex; flex-direction:column; align-items:center;
+  padding:28px 20px 16px;
+}
+.fruit-outer {
+  position:relative; width:210px; height:210px;
+  display:flex; align-items:center; justify-content:center;
+}
+.pulse-ring {
+  position:absolute; border-radius:50%;
+  animation:pulseRing 2.2s ease-in-out infinite;
+}
+.pr1{width:210px;height:210px;background:rgba(255,107,107,0.08);}
+.pr2{width:175px;height:175px;background:rgba(255,107,107,0.14);animation-delay:.35s;}
+.pr3{width:145px;height:145px;background:rgba(255,107,107,0.2);animation-delay:.7s;}
+@keyframes pulseRing{0%,100%{transform:scale(1);opacity:.5;}50%{transform:scale(1.06);opacity:1;}}
 
-  .fruit-wrapper {
-    position: relative;
-    width: 200px;
-    height: 200px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
+.fruit-btn {
+  position:relative;z-index:5;
+  width:135px;height:135px;border-radius:50%;border:none;
+  background:linear-gradient(145deg, #fff, #ffe8e8);
+  box-shadow:0 10px 30px rgba(255,107,107,0.4), 0 4px 8px rgba(0,0,0,0.1), inset 0 2px 4px rgba(255,255,255,0.8);
+  cursor:pointer; font-size:72px;
+  display:flex;align-items:center;justify-content:center;
+  transition:transform 0.08s,box-shadow 0.08s;
+  user-select:none;-webkit-user-select:none;
+}
+.fruit-btn:active {
+  transform:scale(0.88);
+  box-shadow:0 4px 12px rgba(255,107,107,0.3), inset 0 2px 4px rgba(0,0,0,0.05);
+}
+.click-label { margin-top:14px; font-size:12px; font-weight:800; color:var(--muted); letter-spacing:2px; text-transform:uppercase; }
+.tap-power {
+  margin-top:8px;
+  background:linear-gradient(135deg,var(--primary),var(--orange));
+  color:white; font-family:'Fredoka One',cursive; font-size:15px;
+  padding:5px 18px; border-radius:999px;
+  box-shadow:0 4px 14px rgba(255,107,107,0.3);
+}
 
-  .fruit-ring {
-    position: absolute;
-    border-radius: 50%;
-    animation: pulse-ring 2s ease-in-out infinite;
-  }
-  .ring1 { width: 200px; height: 200px; background: rgba(255,107,107,0.12); }
-  .ring2 { width: 170px; height: 170px; background: rgba(255,107,107,0.18); animation-delay: 0.3s; }
-  .ring3 { width: 145px; height: 145px; background: rgba(255,107,107,0.25); animation-delay: 0.6s; }
+/* ── BOOSTS SECTION ── */
+.section-head {
+  padding:16px 16px 10px;
+  font-family:'Fredoka One',cursive; font-size:18px; color:var(--text);
+  display:flex; align-items:center; gap:8px;
+}
+.boost-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; padding:0 16px; }
+.boost-card {
+  background:var(--card);
+  border:2px solid transparent;
+  border-radius:18px; padding:14px;
+  cursor:pointer; transition:transform 0.15s,border-color 0.2s;
+  position:relative; overflow:hidden;
+  box-shadow:0 4px 16px rgba(0,0,0,0.08);
+}
+.boost-card::after {
+  content:''; position:absolute; top:0;left:0;right:0;height:3px;
+  border-radius:3px 3px 0 0;
+}
+.bc-yellow::after{background:linear-gradient(90deg,#ffd93d,#ffb800);}
+.bc-red::after{background:linear-gradient(90deg,#ff6b6b,#ff4040);}
+.bc-blue::after{background:linear-gradient(90deg,#4d96ff,#0070f3);}
+.bc-purple::after{background:linear-gradient(90deg,#c77dff,#9940ff);}
+.boost-card:active{transform:scale(0.96);}
+.boost-card.affordable{border-color:rgba(107,203,119,0.5);}
+.boost-card.on-cooldown{opacity:0.5;cursor:default;}
+.boost-icon{font-size:28px;margin-bottom:6px;}
+.boost-name{font-family:'Fredoka One',cursive;font-size:15px;margin-bottom:2px;}
+.boost-desc{font-size:11px;color:var(--muted);font-weight:700;margin-bottom:8px;line-height:1.3;}
+.boost-footer{display:flex;justify-content:space-between;align-items:center;}
+.boost-cost{font-family:'Fredoka One',cursive;font-size:14px;color:var(--secondary);}
+.boost-cd{font-size:11px;font-weight:800;color:var(--muted);}
 
-  @keyframes pulse-ring {
-    0%, 100% { transform: scale(1); opacity: 0.6; }
-    50% { transform: scale(1.05); opacity: 1; }
-  }
+/* ── UPGRADES PAGE ── */
+.upgrades-list { padding:0 16px; display:flex; flex-direction:column; gap:10px; }
+.upg-card {
+  background:var(--card);
+  border:2px solid transparent;
+  border-radius:18px; padding:14px 16px;
+  display:flex; align-items:center; gap:14px;
+  cursor:pointer; transition:transform 0.12s, border-color 0.2s;
+  box-shadow:0 4px 16px rgba(0,0,0,0.08);
+}
+.upg-card:active{transform:scale(0.98);}
+.upg-card.affordable{border-color:rgba(107,203,119,0.5);}
+.upg-card.maxed{opacity:0.45;cursor:default;}
+.upg-icon-wrap {
+  width:54px;height:54px;border-radius:14px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:28px;flex-shrink:0;
+}
+.upg-body{flex:1;}
+.upg-name{font-family:'Fredoka One',cursive;font-size:16px;margin-bottom:2px;}
+.upg-desc{font-size:12px;color:var(--muted);font-weight:700;margin-bottom:6px;}
+.upg-bar-wrap{background:rgba(0,0,0,0.08);border-radius:999px;height:5px;margin-bottom:6px;}
+.upg-bar{height:5px;border-radius:999px;transition:width 0.4s;}
+.upg-footer{display:flex;justify-content:space-between;align-items:center;}
+.upg-cost{font-family:'Fredoka One',cursive;font-size:14px;color:var(--secondary);}
+.upg-lvl{font-size:11px;font-weight:800;color:white;padding:2px 10px;border-radius:999px;}
 
-  .fruit-btn {
-    position: relative;
-    z-index: 10;
-    width: 130px; height: 130px;
-    border-radius: 50%;
-    border: none;
-    background: linear-gradient(145deg, #fff, #ffe8e8);
-    box-shadow: 0 10px 30px rgba(255,107,107,0.4), 0 4px 8px rgba(0,0,0,0.1), inset 0 2px 4px rgba(255,255,255,0.8);
-    cursor: pointer;
-    font-size: 68px;
-    display: flex; align-items: center; justify-content: center;
-    transition: transform 0.08s;
-    user-select: none;
-    -webkit-user-select: none;
-  }
-  .fruit-btn:active {
-    transform: scale(0.90);
-    box-shadow: 0 4px 12px rgba(255,107,107,0.3), inset 0 2px 4px rgba(0,0,0,0.05);
-  }
+/* ── ACHIEVEMENTS PAGE ── */
+.ach-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; padding:0 16px; }
+.ach-card {
+  background:var(--card);
+  border:2px solid transparent;
+  border-radius:18px; padding:14px;
+  text-align:center; transition:border-color 0.3s;
+  box-shadow:0 4px 16px rgba(0,0,0,0.08);
+}
+.ach-card.unlocked { border-color:rgba(255,215,61,0.5); background:rgba(255,215,61,0.07); }
+.ach-icon { font-size:34px; margin-bottom:6px; filter:grayscale(1) opacity(0.3); }
+.ach-card.unlocked .ach-icon { filter:none; }
+.ach-name { font-family:'Fredoka One',cursive; font-size:13px; margin-bottom:3px; }
+.ach-desc { font-size:11px; color:var(--muted); font-weight:700; line-height:1.3; }
+.ach-card.unlocked .ach-desc { color:var(--secondary); }
+.ach-progress { margin-top:8px; background:rgba(0,0,0,0.08); border-radius:999px; height:4px; }
+.ach-prog-bar { height:4px; border-radius:999px; background:linear-gradient(90deg,var(--secondary),var(--orange)); transition:width 0.5s; }
 
-  .click-hint {
-    margin-top: 14px;
-    font-size: 13px;
-    font-weight: 700;
-    color: #aaa;
-    text-transform: uppercase;
-    letter-spacing: 1.5px;
-    animation: bounce-hint 1.5s ease-in-out infinite;
-  }
-  @keyframes bounce-hint {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-4px); }
-  }
+/* ── STATS PAGE ── */
+.stats-list { padding:0 16px; display:flex; flex-direction:column; gap:8px; }
+.stat-row {
+  background:var(--card);
+  border:none;
+  border-radius:14px; padding:14px 16px;
+  display:flex; justify-content:space-between; align-items:center;
+  box-shadow:0 4px 14px rgba(0,0,0,0.07);
+}
+.stat-label { font-size:14px; color:var(--muted); font-weight:700; display:flex; align-items:center; gap:8px; }
+.stat-val { font-family:'Fredoka One',cursive; font-size:18px; color:var(--text); }
 
-  /* Multiplier badge */
-  .multiplier-badge {
-    margin-top: 10px;
-    background: linear-gradient(135deg, var(--secondary), #ffb830);
-    color: white;
-    font-family: 'Fredoka One', cursive;
-    font-size: 15px;
-    padding: 5px 16px;
-    border-radius: 999px;
-    box-shadow: 0 4px 12px rgba(255,180,0,0.3);
-  }
+/* Prestige card */
+.prestige-card {
+  margin:12px 16px;
+  background:linear-gradient(135deg,#f3e7ff,#e8d5ff);
+  border:2px solid rgba(199,125,255,0.3);
+  border-radius:20px; padding:18px;
+  display:flex;align-items:center;justify-content:space-between;
+  cursor:pointer; transition:transform 0.1s;
+  box-shadow:0 8px 24px rgba(199,125,255,0.2);
+}
+.prestige-card:active{transform:scale(0.98);}
+.prestige-title{font-family:'Fredoka One',cursive;font-size:20px;color:#7b2ff7;}
+.prestige-sub{font-size:12px;color:#9b6bc9;font-weight:700;margin-top:3px;}
+.prestige-btn{
+  background:linear-gradient(135deg,var(--purple),#9940ff);
+  color:white;font-family:'Fredoka One',cursive;font-size:14px;
+  padding:10px 18px;border-radius:12px;border:none;cursor:pointer;
+  box-shadow:0 4px 14px rgba(153,64,255,0.35);
+}
 
-  /* Upgrades section */
-  .section-title {
-    font-family: 'Fredoka One', cursive;
-    font-size: 20px;
-    color: var(--dark);
-    padding: 10px 20px 8px;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
+/* ── FLOAT TEXT ── */
+.float-text {
+  position:fixed;font-family:'Fredoka One',cursive;font-size:24px;
+  pointer-events:none;z-index:999;
+  animation:floatUp 0.85s ease-out forwards;
+}
+@keyframes floatUp{0%{transform:translateY(0) scale(1);opacity:1;}100%{transform:translateY(-100px) scale(1.4);opacity:0;}}
 
-  .upgrades-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 12px;
-    padding: 0 16px;
-  }
+/* ── TOAST ── */
+.toast {
+  position:fixed;bottom:90px;left:50%;transform:translateX(-50%);
+  background:#2d2d2d;color:white;font-size:14px;font-weight:800;
+  padding:10px 22px;border-radius:999px;z-index:1000;
+  opacity:0;transition:opacity 0.3s;white-space:nowrap;pointer-events:none;
+  box-shadow:0 4px 20px rgba(0,0,0,0.25);
+}
+.toast.show{opacity:1;}
 
-  .upgrade-card {
-    background: var(--card);
-    border-radius: 20px;
-    padding: 14px;
-    box-shadow: var(--shadow);
-    cursor: pointer;
-    transition: transform 0.15s, box-shadow 0.15s;
-    border: 2.5px solid transparent;
-    position: relative;
-    overflow: hidden;
-  }
-  .upgrade-card::before {
-    content: '';
-    position: absolute;
-    top: 0; left: 0; right: 0;
-    height: 4px;
-    border-radius: 4px 4px 0 0;
-  }
-  .upgrade-card.color-red::before { background: linear-gradient(90deg, #ff6b6b, #ff8e53); }
-  .upgrade-card.color-green::before { background: linear-gradient(90deg, #6bcb77, #4ddb5e); }
-  .upgrade-card.color-blue::before { background: linear-gradient(90deg, #4d96ff, #74b0ff); }
-  .upgrade-card.color-purple::before { background: linear-gradient(90deg, #c77dff, #e0aaff); }
-  .upgrade-card.color-yellow::before { background: linear-gradient(90deg, #ffd93d, #ffbd0a); }
-  .upgrade-card.color-pink::before { background: linear-gradient(90deg, #ff6eb4, #ff99cc); }
+/* ── ACHIEVEMENT POPUP ── */
+.ach-popup {
+  position:fixed;top:20px;left:50%;transform:translateX(-50%) translateY(-120px);
+  background:white;
+  border:2px solid rgba(255,215,61,0.4);
+  border-radius:18px;padding:14px 20px;
+  display:flex;align-items:center;gap:12px;
+  z-index:2000;transition:transform 0.4s cubic-bezier(0.34,1.56,0.64,1);
+  box-shadow:0 10px 40px rgba(0,0,0,0.15);
+  min-width:260px;
+}
+.ach-popup.show{transform:translateX(-50%) translateY(0);}
+.ach-popup-icon{font-size:36px;}
+.ach-popup-text{}
+.ach-popup-title{font-size:11px;font-weight:800;color:var(--orange);text-transform:uppercase;letter-spacing:1px;}
+.ach-popup-name{font-family:'Fredoka One',cursive;font-size:17px;color:var(--text);}
 
-  .upgrade-card:active { transform: scale(0.96); }
-  .upgrade-card.affordable { border-color: var(--accent); }
-  .upgrade-card.maxed { opacity: 0.5; cursor: default; }
-
-  .upgrade-icon { font-size: 30px; margin-bottom: 6px; }
-  .upgrade-name {
-    font-family: 'Fredoka One', cursive;
-    font-size: 15px;
-    color: var(--dark);
-    margin-bottom: 2px;
-  }
-  .upgrade-desc {
-    font-size: 11px;
-    color: #888;
-    font-weight: 600;
-    margin-bottom: 8px;
-    line-height: 1.3;
-  }
-  .upgrade-footer {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
-  .upgrade-cost {
-    display: flex; align-items: center; gap: 4px;
-    font-family: 'Fredoka One', cursive;
-    font-size: 14px;
-    color: var(--primary);
-  }
-  .upgrade-level {
-    font-size: 11px;
-    font-weight: 800;
-    color: white;
-    background: var(--accent);
-    padding: 2px 8px;
-    border-radius: 999px;
-  }
-
-  /* Prestige section */
-  .prestige-section {
-    margin: 16px;
-    background: linear-gradient(135deg, #667eea, #764ba2);
-    border-radius: 20px;
-    padding: 16px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    box-shadow: 0 8px 24px rgba(102,126,234,0.35);
-    cursor: pointer;
-    transition: transform 0.1s;
-  }
-  .prestige-section:active { transform: scale(0.98); }
-  .prestige-info { color: white; }
-  .prestige-title {
-    font-family: 'Fredoka One', cursive;
-    font-size: 18px;
-    margin-bottom: 2px;
-  }
-  .prestige-desc { font-size: 12px; opacity: 0.85; font-weight: 600; }
-  .prestige-btn {
-    background: rgba(255,255,255,0.2);
-    border: 2px solid rgba(255,255,255,0.4);
-    color: white;
-    font-family: 'Fredoka One', cursive;
-    font-size: 14px;
-    padding: 8px 16px;
-    border-radius: 12px;
-    cursor: pointer;
-    backdrop-filter: blur(4px);
-  }
-
-  /* Floating +1 animations */
-  .float-text {
-    position: fixed;
-    font-family: 'Fredoka One', cursive;
-    font-size: 22px;
-    color: var(--primary);
-    pointer-events: none;
-    z-index: 999;
-    animation: float-up 0.9s ease-out forwards;
-    text-shadow: 0 2px 8px rgba(255,107,107,0.4);
-  }
-  @keyframes float-up {
-    0% { transform: translateY(0) scale(1); opacity: 1; }
-    100% { transform: translateY(-90px) scale(1.3); opacity: 0; }
-  }
-
-  /* Toast notification */
-  .toast {
-    position: fixed;
-    bottom: 80px;
-    left: 50%; transform: translateX(-50%);
-    background: var(--dark);
-    color: white;
-    font-size: 14px;
-    font-weight: 700;
-    padding: 10px 20px;
-    border-radius: 999px;
-    z-index: 1000;
-    opacity: 0;
-    transition: opacity 0.3s;
-    white-space: nowrap;
-    pointer-events: none;
-    box-shadow: 0 4px 16px rgba(0,0,0,0.3);
-  }
-  .toast.show { opacity: 1; }
-
-  /* Stats bar */
-  .stats-bar {
-    display: flex;
-    gap: 10px;
-    padding: 0 16px 10px;
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-  .stats-bar::-webkit-scrollbar { display: none; }
-  .stat-pill {
-    background: white;
-    border-radius: 999px;
-    padding: 6px 14px;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 13px;
-    font-weight: 800;
-    color: var(--dark);
-    box-shadow: 0 3px 10px rgba(0,0,0,0.08);
-    white-space: nowrap;
-    flex-shrink: 0;
-  }
-
-  /* Milestones */
-  .milestone-pop {
-    position: fixed;
-    top: 50%; left: 50%;
-    transform: translate(-50%, -50%) scale(0);
-    background: white;
-    border-radius: 24px;
-    padding: 28px 36px;
-    text-align: center;
-    z-index: 2000;
-    box-shadow: 0 20px 60px rgba(0,0,0,0.25);
-    transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
-  }
-  .milestone-pop.show { transform: translate(-50%, -50%) scale(1); }
-  .milestone-emoji { font-size: 56px; margin-bottom: 8px; }
-  .milestone-text { font-family: 'Fredoka One', cursive; font-size: 22px; color: var(--dark); }
-  .milestone-sub { font-size: 14px; color: #888; font-weight: 600; margin-top: 4px; }
-
-  .overlay {
-    position: fixed; inset: 0;
-    background: rgba(0,0,0,0.3);
-    z-index: 1999;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.3s;
-    backdrop-filter: blur(2px);
-  }
-  .overlay.show { opacity: 1; pointer-events: all; }
+/* ── MILESTONE ── */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:1999;opacity:0;pointer-events:none;transition:opacity 0.3s;backdrop-filter:blur(4px);}
+.overlay.show{opacity:1;pointer-events:all;}
+.milestone{
+  position:fixed;top:50%;left:50%;transform:translate(-50%,-50%) scale(0);
+  background:white;border:2px solid rgba(255,107,107,0.2);
+  border-radius:28px;padding:32px 40px;text-align:center;
+  z-index:2000;transition:transform 0.35s cubic-bezier(0.34,1.56,0.64,1);
+  box-shadow:0 20px 60px rgba(0,0,0,0.2);
+}
+.milestone.show{transform:translate(-50%,-50%) scale(1);}
+.milestone-emoji{font-size:64px;margin-bottom:10px;}
+.milestone-text{font-family:'Fredoka One',cursive;font-size:24px;color:var(--text);}
+.milestone-sub{font-size:14px;color:var(--muted);font-weight:700;margin-top:6px;}
+.milestone-close{
+  margin-top:18px;background:linear-gradient(135deg,var(--primary),var(--orange));
+  color:white;font-family:'Fredoka One',cursive;font-size:16px;
+  padding:10px 28px;border-radius:12px;border:none;cursor:pointer;
+}
 </style>
 </head>
 <body>
-<div class="game-container">
+<div class="game">
 
-  <!-- Header -->
+  <!-- HEADER -->
   <div class="header">
-    <div class="header-title">🍉 Fruit Clicker!</div>
-    <div class="score-display">
+    <div class="header-top">
+      <div class="game-title">🍉 Fruit Clicker</div>
+      <div class="save-badge" id="save-badge">💾 Sauvegardé</div>
+    </div>
+    <div class="score-main">
       <div class="score-num" id="score">0</div>
-      <div class="score-label">fruits</div>
+      <div class="score-subs">
+        <div class="score-sub">⚡ <span id="pps">0</span>/sec</div>
+        <div class="score-sub">👆 <span id="cpower">1</span>/tap</div>
+        <div class="score-sub">⭐ Prestige <span id="prestige-count">0</span></div>
+      </div>
     </div>
-    <div class="per-sec" id="per-sec">+0 fruits/sec</div>
   </div>
 
-  <!-- Clicker -->
-  <div class="clicker-area">
-    <div class="fruit-wrapper">
-      <div class="fruit-ring ring1"></div>
-      <div class="fruit-ring ring2"></div>
-      <div class="fruit-ring ring3"></div>
-      <button class="fruit-btn" id="main-fruit" onclick="handleClick(event)">🍉</button>
+  <!-- BOOST BANNER -->
+  <div class="boost-banner" id="boost-banner">
+    <div class="boost-info" id="boost-info">🚀 Boost actif !</div>
+    <div class="boost-timer" id="boost-timer">30s</div>
+  </div>
+
+  <!-- PAGE: CLICKER -->
+  <div class="page active" id="page-click">
+    <div class="clicker-zone">
+      <div class="fruit-outer">
+        <div class="pulse-ring pr1"></div>
+        <div class="pulse-ring pr2"></div>
+        <div class="pulse-ring pr3"></div>
+        <button class="fruit-btn" id="main-fruit" onclick="handleClick(event)">🍉</button>
+      </div>
+      <div class="click-label">Tape pour récolter</div>
+      <div class="tap-power" id="tap-power">×1 par tap</div>
     </div>
-    <div class="click-hint">Tape pour collecter !</div>
-    <div class="multiplier-badge" id="multiplier-badge">×1 par tap</div>
+
+    <div class="section-head">⚡ Boosts temporaires</div>
+    <div class="boost-grid" id="boost-grid"></div>
+
+    <div style="height:16px"></div>
   </div>
 
-  <!-- Stats -->
-  <div class="stats-bar">
-    <div class="stat-pill">🖱️ <span id="stat-clicks">0</span> taps</div>
-    <div class="stat-pill">⏱️ <span id="stat-total">0</span> total</div>
-    <div class="stat-pill">✨ Prestige <span id="stat-prestige">0</span></div>
+  <!-- PAGE: UPGRADES -->
+  <div class="page" id="page-upgrades">
+    <div class="section-head" style="padding-top:20px">🌱 Générateurs passifs</div>
+    <div class="upgrades-list" id="generators-list"></div>
+
+    <div class="section-head">⚙️ Améliorations de tap</div>
+    <div class="upgrades-list" id="click-upgrades-list"></div>
+
+    <div style="height:16px"></div>
   </div>
 
-  <!-- Upgrades -->
-  <div class="section-title">🛒 Améliorations</div>
-  <div class="upgrades-grid" id="upgrades-grid"></div>
+  <!-- PAGE: ACHIEVEMENTS -->
+  <div class="page" id="page-achievements">
+    <div class="section-head" style="padding-top:20px">🏆 Succès <span id="ach-count" style="font-size:14px;color:var(--muted);margin-left:4px"></span></div>
+    <div class="ach-grid" id="ach-grid"></div>
+    <div style="height:16px"></div>
+  </div>
 
-  <!-- Prestige -->
-  <div class="prestige-section" onclick="tryPrestige()">
-    <div class="prestige-info">
-      <div class="prestige-title">⭐ Prestige</div>
-      <div class="prestige-desc" id="prestige-desc">Besoin de 10 000 fruits pour reset</div>
+  <!-- PAGE: STATS -->
+  <div class="page" id="page-stats">
+    <div class="section-head" style="padding-top:20px">📊 Statistiques</div>
+    <div class="stats-list">
+      <div class="stat-row"><div class="stat-label">🍎 Fruits total récoltés</div><div class="stat-val" id="st-total">0</div></div>
+      <div class="stat-row"><div class="stat-label">👆 Taps total</div><div class="stat-val" id="st-taps">0</div></div>
+      <div class="stat-row"><div class="stat-label">⚡ Boosts utilisés</div><div class="stat-val" id="st-boosts">0</div></div>
+      <div class="stat-row"><div class="stat-label">🏆 Succès débloqués</div><div class="stat-val" id="st-ach">0</div></div>
+      <div class="stat-row"><div class="stat-label">⭐ Prestiges</div><div class="stat-val" id="st-prestige">0</div></div>
+      <div class="stat-row"><div class="stat-label">⏱️ Temps de jeu</div><div class="stat-val" id="st-time">0m</div></div>
     </div>
-    <div class="prestige-btn">Reset !</div>
+
+    <div class="prestige-card" onclick="tryPrestige()">
+      <div class="prestige-left">
+        <div class="prestige-title">⭐ Prestige</div>
+        <div class="prestige-sub" id="prestige-sub">Besoin de 10 000 fruits total</div>
+      </div>
+      <button class="prestige-btn">Reset !</button>
+    </div>
+
+    <div style="height:16px"></div>
   </div>
 
+</div>
+
+<!-- TABS -->
+<div class="tabs">
+  <button class="tab active" onclick="switchTab('click',this)"><div class="tab-icon">🍉</div>Récolte</button>
+  <button class="tab" onclick="switchTab('upgrades',this)"><div class="tab-icon">🛒</div>Amélios</button>
+  <button class="tab" onclick="switchTab('achievements',this)"><div class="tab-icon">🏆</div>Succès</button>
+  <button class="tab" onclick="switchTab('stats',this)"><div class="tab-icon">📊</div>Stats</button>
 </div>
 
 <!-- Toast -->
 <div class="toast" id="toast"></div>
 
-<!-- Milestone popup -->
+<!-- Achievement popup -->
+<div class="ach-popup" id="ach-popup">
+  <div class="ach-popup-icon" id="ach-popup-icon">🏆</div>
+  <div class="ach-popup-text">
+    <div class="ach-popup-title">Succès débloqué !</div>
+    <div class="ach-popup-name" id="ach-popup-name">Bravo !</div>
+  </div>
+</div>
+
+<!-- Milestone -->
 <div class="overlay" id="overlay" onclick="closeMilestone()"></div>
-<div class="milestone-pop" id="milestone-pop">
+<div class="milestone" id="milestone">
   <div class="milestone-emoji" id="m-emoji">🎉</div>
   <div class="milestone-text" id="m-text">Bravo !</div>
-  <div class="milestone-sub" id="m-sub">Tu avances !</div>
+  <div class="milestone-sub" id="m-sub"></div>
+  <button class="milestone-close" onclick="closeMilestone()">Super !</button>
 </div>
 
 <script>
-// ====== GAME STATE ======
-let state = {
-  fruits: 0,
-  totalFruits: 0,
-  clicks: 0,
-  perSec: 0,
-  clickPower: 1,
-  prestige: 0,
-  upgrades: {}
-};
+// ===================== DATA =====================
 
-const UPGRADES = [
-  { id: 'garden',   name: 'Jardin',      icon: '🌱', desc: '+1 fruit/sec',     color: 'green',  baseCost: 15,   costMult: 1.5,  perSec: 1,   maxLevel: 999 },
-  { id: 'watering', name: 'Arrosoir',    icon: '💧', desc: '×2 par tap',       color: 'blue',   baseCost: 50,   costMult: 2,    clickMult: 2, maxLevel: 5  },
-  { id: 'basket',   name: 'Panier',      icon: '🧺', desc: '+5 fruits/sec',    color: 'yellow', baseCost: 120,  costMult: 1.6,  perSec: 5,   maxLevel: 999 },
-  { id: 'sun',      name: 'Soleil',      icon: '☀️', desc: '+20 fruits/sec',   color: 'red',    baseCost: 500,  costMult: 1.7,  perSec: 20,  maxLevel: 999 },
-  { id: 'robot',    name: 'Robot',       icon: '🤖', desc: '+100 fruits/sec',  color: 'purple', baseCost: 2000, costMult: 1.8,  perSec: 100, maxLevel: 999 },
-  { id: 'magic',    name: 'Magie',       icon: '🪄', desc: '×5 par tap',       color: 'pink',   baseCost: 800,  costMult: 2.5,  clickMult: 5, maxLevel: 3  },
+const GENERATORS = [
+  { id:'garden',   name:'Jardin',         icon:'🌱', color:'#6bcb77', bg:'rgba(107,203,119,0.15)', baseCost:15,   mult:1.5,  ps:1,   max:999, desc:'Cultive 1 fruit/sec' },
+  { id:'basket',   name:'Panier magique', icon:'🧺', color:'#ffd93d', bg:'rgba(255,217,61,0.15)',  baseCost:80,   mult:1.55, ps:5,   max:999, desc:'Ramasse 5 fruits/sec' },
+  { id:'farm',     name:'Ferme fruitée',  icon:'🏡', color:'#ff8e53', bg:'rgba(255,142,83,0.15)',  baseCost:400,  mult:1.6,  ps:20,  max:999, desc:'Produit 20 fruits/sec' },
+  { id:'factory',  name:'Usine de jus',   icon:'🏭', color:'#4d96ff', bg:'rgba(77,150,255,0.15)',  baseCost:2000, mult:1.65, ps:100, max:999, desc:'Traite 100 fruits/sec' },
+  { id:'rocket',   name:'Fusée fruitière',icon:'🚀', color:'#c77dff', bg:'rgba(199,125,255,0.15)', baseCost:10000,mult:1.7,  ps:500, max:999, desc:'Importe 500 fruits/sec' },
+  { id:'planet',   name:'Planète Fruit',  icon:'🌍', color:'#ff6eb4', bg:'rgba(255,110,180,0.15)', baseCost:50000,mult:1.8,  ps:2000,max:999, desc:'Génère 2000 fruits/sec' },
 ];
 
-// Fruits par tap cycle
-const FRUITS = ['🍉','🍓','🍊','🍋','🍇','🍑','🍍','🥝','🍒','🫐'];
-let fruitIndex = 0;
+const CLICK_UPGRADES = [
+  { id:'watering', name:'Arrosoir',    icon:'💧', color:'#4d96ff', bg:'rgba(77,150,255,0.15)',  baseCost:50,   mult:2.2, clickMult:2, max:5,  desc:'Double les fruits par tap' },
+  { id:'magic',    name:'Baguette',    icon:'🪄', color:'#c77dff', bg:'rgba(199,125,255,0.15)', baseCost:500,  mult:2.5, clickMult:3, max:4,  desc:'Triple les fruits par tap' },
+  { id:'golden',   name:'Touche dorée',icon:'✨', color:'#ffd93d', bg:'rgba(255,217,61,0.15)',  baseCost:5000, mult:3,   clickMult:5, max:3,  desc:'×5 fruits par tap' },
+];
 
-// ====== INIT ======
-function init() {
-  UPGRADES.forEach(u => { state.upgrades[u.id] = 0; });
-  renderUpgrades();
-  setInterval(gameLoop, 100);
-  setInterval(updateUI, 200);
+const BOOSTS = [
+  { id:'frenzy',  name:'Frenzy',     icon:'🔥', color:'bc-red',    cost:200,  duration:30, mult:10,  cooldown:120, desc:'×10 pendant 30 sec' },
+  { id:'golden2', name:'Pluie d\'or',icon:'🌟', color:'bc-yellow', cost:500,  duration:20, mult:25,  cooldown:180, desc:'×25 pendant 20 sec' },
+  { id:'storm',   name:'Tempête',    icon:'⚡', color:'bc-blue',   cost:1500, duration:15, mult:50,  cooldown:300, desc:'×50 pendant 15 sec' },
+  { id:'god',     name:'Mode Dieu',  icon:'👑', color:'bc-purple', cost:5000, duration:10, mult:100, cooldown:600, desc:'×100 pendant 10 sec' },
+];
+
+const ACHIEVEMENTS = [
+  { id:'tap1',     icon:'👆', name:'Premier Tap !',     desc:'Tape 1 fois',          type:'clicks',   goal:1      },
+  { id:'tap100',   icon:'🖱️', name:'Maniaque du tap',   desc:'Tape 100 fois',        type:'clicks',   goal:100    },
+  { id:'tap1000',  icon:'💪', name:'Doigt de fer',      desc:'Tape 1 000 fois',      type:'clicks',   goal:1000   },
+  { id:'fruit100', icon:'🍎', name:'Petite récolte',    desc:'Récolte 100 fruits',   type:'total',    goal:100    },
+  { id:'fruit1k',  icon:'🍊', name:'Bonne récolte',     desc:'Récolte 1 000 fruits', type:'total',    goal:1000   },
+  { id:'fruit10k', icon:'🍋', name:'Grande récolte',    desc:'Récolte 10 000 fruits',type:'total',    goal:10000  },
+  { id:'fruit100k',icon:'🍇', name:'Méga récolte',      desc:'100 000 fruits !',     type:'total',    goal:100000 },
+  { id:'fruit1m',  icon:'🏆', name:'Légendaire',        desc:'1 000 000 fruits !',   type:'total',    goal:1000000},
+  { id:'boost1',   icon:'⚡', name:'Boosté !',          desc:'Active 1 boost',       type:'boosts',   goal:1      },
+  { id:'boost10',  icon:'🌟', name:'Accro aux boosts',  desc:'Active 10 boosts',     type:'boosts',   goal:10     },
+  { id:'prestige1',icon:'⭐', name:'Rebirth',           desc:'Fais ton 1er prestige',type:'prestige', goal:1      },
+  { id:'gen50',    icon:'🏭', name:'Industriel',        desc:'50 générateurs total', type:'generators',goal:50    },
+];
+
+const MILESTONES = [
+  { at:500,    emoji:'🎉', text:'500 fruits !',       sub:'Beau départ !' },
+  { at:5000,   emoji:'🚀', text:'5 000 fruits !',     sub:'Tu cartonnes !' },
+  { at:50000,  emoji:'🏆', text:'50 000 fruits !',    sub:'Incroyable !' },
+  { at:500000, emoji:'👑', text:'500 000 fruits !',   sub:'Légende vivante !' },
+  { at:1000000,emoji:'🌟', text:'1 Million de fruits !',sub:'Tu es immortel !' },
+];
+
+const FRUITS_LIST = ['🍉','🍓','🍊','🍋','🍇','🍑','🍍','🥝','🍒','🫐','🥭','🍈'];
+
+// ===================== STATE =====================
+let S = {
+  fruits: 0, totalFruits: 0, clicks: 0,
+  perSec: 0, clickPower: 1, prestige: 0,
+  boostsUsed: 0, playTime: 0,
+  generators: {}, clickUpgrades: {},
+  boostCooldowns: {}, achievements: {},
+  activeBoost: null, boostEndsAt: 0,
+  fruitIndex: 0,
+};
+
+// ===================== SAVE/LOAD =====================
+function saveGame() {
+  localStorage.setItem('fruitclicker_v2', JSON.stringify(S));
+  const b = document.getElementById('save-badge');
+  b.textContent = '💾 Sauvegardé';
+  b.style.color = 'var(--accent)';
 }
 
-// ====== GAME LOOP ======
+function loadGame() {
+  const raw = localStorage.getItem('fruitclicker_v2');
+  if (!raw) return;
+  try {
+    const saved = JSON.parse(raw);
+    Object.assign(S, saved);
+  } catch(e) {}
+}
+
+// ===================== INIT =====================
+function init() {
+  GENERATORS.forEach(g => { if (!S.generators[g.id]) S.generators[g.id] = 0; });
+  CLICK_UPGRADES.forEach(u => { if (!S.clickUpgrades[u.id]) S.clickUpgrades[u.id] = 0; });
+  BOOSTS.forEach(b => { if (!S.boostCooldowns[b.id]) S.boostCooldowns[b.id] = 0; });
+  ACHIEVEMENTS.forEach(a => { if (!S.achievements[a.id]) S.achievements[a.id] = false; });
+
+  recalcAll();
+  renderGenerators();
+  renderClickUpgrades();
+  renderBoosts();
+  renderAchievements();
+
+  setInterval(gameLoop, 100);
+  setInterval(updateUI, 250);
+  setInterval(saveGame, 15000);
+  setInterval(() => { S.playTime += 1; }, 1000);
+}
+
+// ===================== LOOPS =====================
 function gameLoop() {
-  const gained = state.perSec / 10;
-  state.fruits += gained;
-  state.totalFruits += gained;
+  let ps = S.perSec;
+  if (S.activeBoost && Date.now() < S.boostEndsAt) {
+    ps *= S.activeBoost.mult;
+  } else if (S.activeBoost && Date.now() >= S.boostEndsAt) {
+    S.activeBoost = null;
+    document.getElementById('boost-banner').classList.remove('active');
+  }
+  const gained = ps / 10;
+  S.fruits += gained;
+  S.totalFruits += gained;
   checkMilestones();
+  checkAchievements();
 }
 
 function updateUI() {
-  document.getElementById('score').textContent = formatNum(Math.floor(state.fruits));
-  document.getElementById('per-sec').textContent = `+${formatNum(state.perSec)} fruits/sec`;
-  document.getElementById('multiplier-badge').textContent = `×${state.clickPower} par tap`;
-  document.getElementById('stat-clicks').textContent = formatNum(state.clicks);
-  document.getElementById('stat-total').textContent = formatNum(Math.floor(state.totalFruits));
-  document.getElementById('stat-prestige').textContent = state.prestige;
-  updateUpgradeAffordability();
+  document.getElementById('score').textContent = fmt(Math.floor(S.fruits));
+  document.getElementById('pps').textContent = fmt(S.perSec);
+  document.getElementById('cpower').textContent = fmt(S.clickPower);
+  document.getElementById('prestige-count').textContent = S.prestige;
+  document.getElementById('tap-power').textContent = `×${fmt(S.clickPower)} par tap`;
+
+  // Boost timer
+  if (S.activeBoost && Date.now() < S.boostEndsAt) {
+    const rem = Math.ceil((S.boostEndsAt - Date.now()) / 1000);
+    document.getElementById('boost-timer').textContent = rem + 's';
+  }
+
+  // Stats
+  document.getElementById('st-total').textContent = fmt(Math.floor(S.totalFruits));
+  document.getElementById('st-taps').textContent = fmt(S.clicks);
+  document.getElementById('st-boosts').textContent = S.boostsUsed;
+  document.getElementById('st-ach').textContent = Object.values(S.achievements).filter(Boolean).length;
+  document.getElementById('st-prestige').textContent = S.prestige;
+  const mins = Math.floor(S.playTime / 60);
+  const secs = S.playTime % 60;
+  document.getElementById('st-time').textContent = mins > 0 ? `${mins}m ${secs}s` : `${secs}s`;
+
+  // Prestige sub
+  const needed = Math.floor(10000 * Math.pow(5, S.prestige));
+  const pct = Math.min(100, (S.totalFruits / needed) * 100).toFixed(0);
+  document.getElementById('prestige-sub').textContent = `${fmt(Math.floor(S.totalFruits))} / ${fmt(needed)} (${pct}%)`;
+
+  // Affordability
+  updateAffordability();
+
+  // Achievement count
+  const unlocked = Object.values(S.achievements).filter(Boolean).length;
+  document.getElementById('ach-count').textContent = `${unlocked}/${ACHIEVEMENTS.length}`;
+
+  // Boost cooldowns
+  updateBoostCooldowns();
+  updateAchProgressBars();
 }
 
-// ====== CLICK ======
+// ===================== CLICK =====================
 function handleClick(e) {
-  state.fruits += state.clickPower;
-  state.totalFruits += state.clickPower;
-  state.clicks++;
+  let power = S.clickPower;
+  if (S.activeBoost && Date.now() < S.boostEndsAt) power *= S.activeBoost.mult;
 
-  // Float text
-  const text = document.createElement('div');
-  text.className = 'float-text';
-  text.textContent = '+' + formatNum(state.clickPower);
-  text.style.left = (e.clientX - 20) + 'px';
-  text.style.top = (e.clientY - 20) + 'px';
-  document.body.appendChild(text);
-  setTimeout(() => text.remove(), 900);
+  S.fruits += power;
+  S.totalFruits += power;
+  S.clicks++;
 
-  // Change fruit every 50 clicks
-  if (state.clicks % 50 === 0) {
-    fruitIndex = (fruitIndex + 1) % FRUITS.length;
-    document.getElementById('main-fruit').textContent = FRUITS[fruitIndex];
+  const txt = document.createElement('div');
+  txt.className = 'float-text';
+  txt.textContent = '+' + fmt(power);
+  txt.style.left = (e.clientX - 24) + 'px';
+  txt.style.top  = (e.clientY - 24) + 'px';
+  txt.style.color = S.activeBoost ? '#ffd93d' : 'var(--primary)';
+  document.body.appendChild(txt);
+  setTimeout(() => txt.remove(), 850);
+
+  if (S.clicks % 50 === 0) {
+    S.fruitIndex = (S.fruitIndex + 1) % FRUITS_LIST.length;
+    document.getElementById('main-fruit').textContent = FRUITS_LIST[S.fruitIndex];
   }
 }
 
-// ====== UPGRADES ======
-function renderUpgrades() {
-  const grid = document.getElementById('upgrades-grid');
-  grid.innerHTML = '';
-  UPGRADES.forEach(u => {
-    const level = state.upgrades[u.id];
-    const cost = getUpgradeCost(u, level);
-    const maxed = level >= u.maxLevel;
-    const card = document.createElement('div');
-    card.className = `upgrade-card color-${u.color}${maxed ? ' maxed' : ''}`;
-    card.id = 'card-' + u.id;
-    card.innerHTML = `
-      <div class="upgrade-icon">${u.icon}</div>
-      <div class="upgrade-name">${u.name}</div>
-      <div class="upgrade-desc">${u.desc}</div>
-      <div class="upgrade-footer">
-        <div class="upgrade-cost">🍎 ${maxed ? 'MAX' : formatNum(cost)}</div>
-        <div class="upgrade-level">Niv. ${level}</div>
+// ===================== GENERATORS =====================
+function renderGenerators() {
+  const list = document.getElementById('generators-list');
+  list.innerHTML = '';
+  GENERATORS.forEach(g => {
+    const lvl = S.generators[g.id];
+    const cost = Math.floor(g.baseCost * Math.pow(g.mult, lvl));
+    const maxed = lvl >= g.max;
+    const pct = Math.min(100, (lvl / 50) * 100);
+    const div = document.createElement('div');
+    div.className = 'upg-card' + (maxed ? ' maxed' : '');
+    div.id = 'gen-' + g.id;
+    div.innerHTML = `
+      <div class="upg-icon-wrap" style="background:${g.bg}"><span style="font-size:28px">${g.icon}</span></div>
+      <div class="upg-body">
+        <div class="upg-name">${g.name}</div>
+        <div class="upg-desc">${g.desc}</div>
+        <div class="upg-bar-wrap"><div class="upg-bar" id="gbar-${g.id}" style="width:${pct}%;background:${g.color}"></div></div>
+        <div class="upg-footer">
+          <div class="upg-cost">🍎 ${maxed ? 'MAX' : fmt(cost)}</div>
+          <div class="upg-lvl" style="background:${g.color}">Niv. ${lvl}</div>
+        </div>
       </div>`;
-    if (!maxed) card.onclick = () => buyUpgrade(u.id);
-    grid.appendChild(card);
+    if (!maxed) div.onclick = () => buyGenerator(g.id);
+    list.appendChild(div);
   });
 }
 
-function getUpgradeCost(u, level) {
-  return Math.floor(u.baseCost * Math.pow(u.costMult, level));
+function buyGenerator(id) {
+  const g = GENERATORS.find(x => x.id === id);
+  const lvl = S.generators[id];
+  const cost = Math.floor(g.baseCost * Math.pow(g.mult, lvl));
+  if (S.fruits < cost) { showToast('Pas assez de fruits ! 🍎'); return; }
+  S.fruits -= cost;
+  S.generators[id]++;
+  recalcAll();
+  renderGenerators();
+  renderClickUpgrades();
 }
 
-function buyUpgrade(id) {
-  const u = UPGRADES.find(x => x.id === id);
-  const level = state.upgrades[id];
-  const cost = getUpgradeCost(u, level);
-  if (state.fruits < cost) { showToast('Pas assez de fruits ! 🍎'); return; }
-  if (level >= u.maxLevel) return;
-
-  state.fruits -= cost;
-  state.upgrades[id]++;
-
-  if (u.perSec) recalcPerSec();
-  if (u.clickMult) recalcClickPower();
-
-  renderUpgrades();
-  showToast(`${u.icon} ${u.name} niv. ${state.upgrades[id]} !`);
-}
-
-function recalcPerSec() {
-  let ps = 0;
-  UPGRADES.filter(u => u.perSec).forEach(u => {
-    ps += u.perSec * state.upgrades[u.id];
+function renderClickUpgrades() {
+  const list = document.getElementById('click-upgrades-list');
+  list.innerHTML = '';
+  CLICK_UPGRADES.forEach(u => {
+    const lvl = S.clickUpgrades[u.id];
+    const cost = Math.floor(u.baseCost * Math.pow(u.mult, lvl));
+    const maxed = lvl >= u.max;
+    const pct = (lvl / u.max) * 100;
+    const div = document.createElement('div');
+    div.className = 'upg-card' + (maxed ? ' maxed' : '');
+    div.id = 'cup-' + u.id;
+    div.innerHTML = `
+      <div class="upg-icon-wrap" style="background:${u.bg}"><span style="font-size:28px">${u.icon}</span></div>
+      <div class="upg-body">
+        <div class="upg-name">${u.name}</div>
+        <div class="upg-desc">${u.desc}</div>
+        <div class="upg-bar-wrap"><div class="upg-bar" style="width:${pct}%;background:${u.color}"></div></div>
+        <div class="upg-footer">
+          <div class="upg-cost">🍎 ${maxed ? 'MAX' : fmt(cost)}</div>
+          <div class="upg-lvl" style="background:${u.color}">Niv. ${lvl}/${u.max}</div>
+        </div>
+      </div>`;
+    if (!maxed) div.onclick = () => buyClickUpgrade(u.id);
+    list.appendChild(div);
   });
-  state.perSec = ps * (state.prestige + 1);
 }
 
-function recalcClickPower() {
-  let cp = 1;
-  UPGRADES.filter(u => u.clickMult).forEach(u => {
-    for (let i = 0; i < state.upgrades[u.id]; i++) cp *= u.clickMult;
+function buyClickUpgrade(id) {
+  const u = CLICK_UPGRADES.find(x => x.id === id);
+  const lvl = S.clickUpgrades[id];
+  const cost = Math.floor(u.baseCost * Math.pow(u.mult, lvl));
+  if (S.fruits < cost) { showToast('Pas assez de fruits ! 🍎'); return; }
+  S.fruits -= cost;
+  S.clickUpgrades[id]++;
+  recalcAll();
+  renderClickUpgrades();
+}
+
+// ===================== BOOSTS =====================
+function renderBoosts() {
+  const grid = document.getElementById('boost-grid');
+  grid.innerHTML = '';
+  BOOSTS.forEach(b => {
+    const div = document.createElement('div');
+    div.className = `boost-card ${b.color}`;
+    div.id = 'boost-' + b.id;
+    div.innerHTML = `
+      <div class="boost-icon">${b.icon}</div>
+      <div class="boost-name">${b.name}</div>
+      <div class="boost-desc">${b.desc}</div>
+      <div class="boost-footer">
+        <div class="boost-cost">🍎 ${fmt(b.cost)}</div>
+        <div class="boost-cd" id="bcd-${b.id}"></div>
+      </div>`;
+    div.onclick = () => activateBoost(b.id);
+    grid.appendChild(div);
   });
-  state.clickPower = cp * (state.prestige + 1);
 }
 
-function updateUpgradeAffordability() {
-  UPGRADES.forEach(u => {
-    const card = document.getElementById('card-' + u.id);
-    if (!card) return;
-    const level = state.upgrades[u.id];
-    const cost = getUpgradeCost(u, level);
-    const maxed = level >= u.maxLevel;
-    if (!maxed && state.fruits >= cost) {
-      card.classList.add('affordable');
+function activateBoost(id) {
+  const b = BOOSTS.find(x => x.id === id);
+  const now = Date.now();
+  if (now < S.boostCooldowns[id]) { showToast('⏳ En recharge !'); return; }
+  if (S.fruits < b.cost) { showToast('Pas assez de fruits ! 🍎'); return; }
+  if (S.activeBoost) { showToast('Un boost est déjà actif !'); return; }
+
+  S.fruits -= b.cost;
+  S.activeBoost = b;
+  S.boostEndsAt = now + b.duration * 1000;
+  S.boostCooldowns[id] = now + b.cooldown * 1000;
+  S.boostsUsed++;
+
+  document.getElementById('boost-banner').classList.add('active');
+  document.getElementById('boost-info').textContent = `${b.icon} ${b.name} — ×${b.mult} actif !`;
+  showToast(`${b.icon} ${b.name} activé ! ×${b.mult} pendant ${b.duration}s`);
+}
+
+function updateBoostCooldowns() {
+  const now = Date.now();
+  BOOSTS.forEach(b => {
+    const card = document.getElementById('boost-' + b.id);
+    const cdEl = document.getElementById('bcd-' + b.id);
+    if (!card || !cdEl) return;
+    const rem = Math.ceil((S.boostCooldowns[b.id] - now) / 1000);
+    if (rem > 0) {
+      card.classList.add('on-cooldown');
+      cdEl.textContent = `⏳ ${rem}s`;
     } else {
-      card.classList.remove('affordable');
+      card.classList.remove('on-cooldown');
+      cdEl.textContent = '';
+      if (S.fruits >= b.cost) card.classList.add('affordable');
+      else card.classList.remove('affordable');
     }
   });
 }
 
-// ====== PRESTIGE ======
-function tryPrestige() {
-  const needed = 10000 * Math.pow(5, state.prestige);
-  if (state.totalFruits < needed) {
-    showToast(`❌ Besoin de ${formatNum(needed)} fruits total`);
-    return;
-  }
-  state.prestige++;
-  state.fruits = 0;
-  state.totalFruits = 0;
-  state.clicks = 0;
-  UPGRADES.forEach(u => { state.upgrades[u.id] = 0; });
-  recalcPerSec();
-  recalcClickPower();
-  renderUpgrades();
-  showMilestone('⭐', `Prestige ${state.prestige} !`, `Tout est ×${state.prestige + 1} maintenant !`);
-  const next = 10000 * Math.pow(5, state.prestige);
-  document.getElementById('prestige-desc').textContent = `Besoin de ${formatNum(next)} fruits total`;
+// ===================== RECALC =====================
+function recalcAll() {
+  let ps = 0;
+  GENERATORS.forEach(g => { ps += g.ps * S.generators[g.id]; });
+  S.perSec = ps * (S.prestige + 1);
+
+  let cp = 1;
+  CLICK_UPGRADES.forEach(u => {
+    for (let i = 0; i < S.clickUpgrades[u.id]; i++) cp *= u.clickMult;
+  });
+  S.clickPower = cp * (S.prestige + 1);
 }
 
-// ====== MILESTONES ======
-const MILESTONES = [
-  { at: 100,    emoji: '🎉', text: '100 fruits !',      sub: 'Tu commences bien !' },
-  { at: 1000,   emoji: '🚀', text: '1 000 fruits !',    sub: 'Tu cartonnes !' },
-  { at: 10000,  emoji: '🏆', text: '10 000 fruits !',   sub: 'Incroyable !' },
-  { at: 100000, emoji: '👑', text: '100 000 fruits !',  sub: 'Tu es une légende !' },
-];
-let shownMilestones = new Set();
+// ===================== AFFORDABILITY =====================
+function updateAffordability() {
+  GENERATORS.forEach(g => {
+    const card = document.getElementById('gen-' + g.id);
+    if (!card) return;
+    const cost = Math.floor(g.baseCost * Math.pow(g.mult, S.generators[g.id]));
+    if (S.fruits >= cost && S.generators[g.id] < g.max) card.classList.add('affordable');
+    else card.classList.remove('affordable');
+  });
+  CLICK_UPGRADES.forEach(u => {
+    const card = document.getElementById('cup-' + u.id);
+    if (!card) return;
+    const cost = Math.floor(u.baseCost * Math.pow(u.mult, S.clickUpgrades[u.id]));
+    if (S.fruits >= cost && S.clickUpgrades[u.id] < u.max) card.classList.add('affordable');
+    else card.classList.remove('affordable');
+  });
+}
 
+// ===================== ACHIEVEMENTS =====================
+function renderAchievements() {
+  const grid = document.getElementById('ach-grid');
+  grid.innerHTML = '';
+  ACHIEVEMENTS.forEach(a => {
+    const unlocked = S.achievements[a.id];
+    const div = document.createElement('div');
+    div.className = 'ach-card' + (unlocked ? ' unlocked' : '');
+    div.id = 'ach-' + a.id;
+    div.innerHTML = `
+      <div class="ach-icon">${a.icon}</div>
+      <div class="ach-name">${a.name}</div>
+      <div class="ach-desc">${unlocked ? '✅ Débloqué !' : a.desc}</div>
+      <div class="ach-progress"><div class="ach-prog-bar" id="apb-${a.id}" style="width:0%"></div></div>`;
+    grid.appendChild(div);
+  });
+}
+
+function checkAchievements() {
+  ACHIEVEMENTS.forEach(a => {
+    if (S.achievements[a.id]) return;
+    let val = 0;
+    if (a.type === 'clicks')     val = S.clicks;
+    if (a.type === 'total')      val = S.totalFruits;
+    if (a.type === 'boosts')     val = S.boostsUsed;
+    if (a.type === 'prestige')   val = S.prestige;
+    if (a.type === 'generators') val = GENERATORS.reduce((s, g) => s + S.generators[g.id], 0);
+    if (val >= a.goal) {
+      S.achievements[a.id] = true;
+      showAchievementPopup(a);
+      const card = document.getElementById('ach-' + a.id);
+      if (card) {
+        card.classList.add('unlocked');
+        card.querySelector('.ach-icon').style.filter = 'none';
+        card.querySelector('.ach-desc').textContent = '✅ Débloqué !';
+      }
+    }
+  });
+}
+
+function updateAchProgressBars() {
+  ACHIEVEMENTS.forEach(a => {
+    const bar = document.getElementById('apb-' + a.id);
+    if (!bar) return;
+    let val = 0;
+    if (a.type === 'clicks')     val = S.clicks;
+    if (a.type === 'total')      val = S.totalFruits;
+    if (a.type === 'boosts')     val = S.boostsUsed;
+    if (a.type === 'prestige')   val = S.prestige;
+    if (a.type === 'generators') val = GENERATORS.reduce((s, g) => s + S.generators[g.id], 0);
+    bar.style.width = Math.min(100, (val / a.goal) * 100) + '%';
+  });
+}
+
+let achPopupTimer;
+function showAchievementPopup(a) {
+  document.getElementById('ach-popup-icon').textContent = a.icon;
+  document.getElementById('ach-popup-name').textContent = a.name;
+  const pop = document.getElementById('ach-popup');
+  pop.classList.add('show');
+  clearTimeout(achPopupTimer);
+  achPopupTimer = setTimeout(() => pop.classList.remove('show'), 3000);
+}
+
+// ===================== PRESTIGE =====================
+function tryPrestige() {
+  const needed = Math.floor(10000 * Math.pow(5, S.prestige));
+  if (S.totalFruits < needed) {
+    showToast(`❌ Besoin de ${fmt(needed)} fruits total`);
+    return;
+  }
+  S.prestige++;
+  S.fruits = 0; S.totalFruits = 0; S.clicks = 0; S.boostsUsed = 0;
+  GENERATORS.forEach(g => { S.generators[g.id] = 0; });
+  CLICK_UPGRADES.forEach(u => { S.clickUpgrades[u.id] = 0; });
+  BOOSTS.forEach(b => { S.boostCooldowns[b.id] = 0; });
+  S.activeBoost = null;
+  document.getElementById('boost-banner').classList.remove('active');
+  recalcAll();
+  renderGenerators();
+  renderClickUpgrades();
+  showMilestone('⭐', `Prestige ${S.prestige} !`, `Tout est ×${S.prestige + 1} maintenant ! Bonne chance !`);
+}
+
+// ===================== MILESTONES =====================
+let shownMilestones = new Set();
 function checkMilestones() {
   MILESTONES.forEach(m => {
-    if (!shownMilestones.has(m.at) && state.totalFruits >= m.at) {
+    if (!shownMilestones.has(m.at) && S.totalFruits >= m.at) {
       shownMilestones.add(m.at);
       showMilestone(m.emoji, m.text, m.sub);
     }
   });
 }
-
 function showMilestone(emoji, text, sub) {
   document.getElementById('m-emoji').textContent = emoji;
   document.getElementById('m-text').textContent = text;
   document.getElementById('m-sub').textContent = sub;
-  document.getElementById('milestone-pop').classList.add('show');
+  document.getElementById('milestone').classList.add('show');
   document.getElementById('overlay').classList.add('show');
-  setTimeout(closeMilestone, 2500);
 }
-
 function closeMilestone() {
-  document.getElementById('milestone-pop').classList.remove('show');
+  document.getElementById('milestone').classList.remove('show');
   document.getElementById('overlay').classList.remove('show');
 }
 
-// ====== TOAST ======
+// ===================== TABS =====================
+function switchTab(name, el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  el.classList.add('active');
+}
+
+// ===================== TOAST =====================
 let toastTimer;
 function showToast(msg) {
   const t = document.getElementById('toast');
   t.textContent = msg;
   t.classList.add('show');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => t.classList.remove('show'), 2000);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
 }
 
-// ====== UTILS ======
-function formatNum(n) {
-  if (n >= 1e9) return (n / 1e9).toFixed(1) + 'B';
-  if (n >= 1e6) return (n / 1e6).toFixed(1) + 'M';
-  if (n >= 1e3) return (n / 1e3).toFixed(1) + 'k';
-  return Math.floor(n).toString();
+// ===================== FORMAT =====================
+function fmt(n) {
+  n = Math.floor(n);
+  if (n >= 1e12) return (n/1e12).toFixed(2) + 'T';
+  if (n >= 1e9)  return (n/1e9).toFixed(2) + 'B';
+  if (n >= 1e6)  return (n/1e6).toFixed(2) + 'M';
+  if (n >= 1e3)  return (n/1e3).toFixed(1) + 'k';
+  return n.toString();
 }
 
+// ===================== START =====================
+loadGame();
 init();
 </script>
 </body>
